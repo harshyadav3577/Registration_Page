@@ -3,6 +3,7 @@ import heroImage from "../assets/hero.png";
 
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import API from "../api/axios";
 
 import {
   FaBrain,
@@ -30,17 +31,19 @@ function Register() {
 
   const [formData, setFormData] = useState({
 
-    firstName: "",
+  firstName: "",
 
-    lastName: "",
+  lastName: "",
 
-    email: "",
+  email: "",
 
-    password: "",
+  role: "Student",
 
-    confirmPassword: ""
+  password: "",
 
-  });
+  confirmPassword: ""
+
+});
 
   const handleChange = (e) => {
 
@@ -80,7 +83,7 @@ function Register() {
 
   };
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
 
     e.preventDefault();
 
@@ -140,11 +143,39 @@ function Register() {
 
     if (Object.keys(newErrors).length === 0) {
 
-      alert("Registration Successful");
+  try {
 
-      navigate("/login");
+    const response = await API.post("/auth/register", {
 
-    }
+  firstName: formData.firstName,
+
+  lastName: formData.lastName,
+
+  email: formData.email,
+
+  password: formData.password,
+
+  role: formData.role,
+
+});
+
+    alert(response.data.message);
+
+    navigate("/login");
+
+  } catch (error) {
+
+    alert(
+
+      error.response?.data?.message ||
+
+      "Registration Failed"
+
+    );
+
+  }
+
+}
 
   };
 
@@ -312,6 +343,29 @@ function Register() {
             )}
 
           </div>
+          <div className="input-group">
+
+  <label>Role</label>
+
+  <div className="input-box">
+
+    <FaUser />
+
+    <select
+      name="role"
+      value={formData.role}
+      onChange={handleChange}
+    >
+      <option value="Student">Student</option>
+      <option value="Teacher">Teacher</option>
+      <option value="Employer">Employer</option>
+      <option value="Employee">Employee</option>
+      <option value="Admin">Admin</option>
+    </select>
+
+  </div>
+
+</div>
                     <div className="input-group">
 
             <label>Password</label>
